@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chargeback Gopay Digital World Pvt.Ltd — Local Dashboard</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#111827;--muted:#334155;--text:#e5e7eb;--accent:#22c55e;--danger:#ef4444;--warn:#f59e0b}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;background:linear-gradient(180deg,#0b1220,#0f172a 25%);} 
+    .wrap{max-width:1200px;margin:32px auto;padding:0 16px;color:var(--text)}
+    h1{font-weight:700;margin:0 0 8px;letter-spacing:.3px}
+    .sub{color:#cbd5e1;margin-bottom:24px}
+    .grid{display:grid;gap:12px}
+    .card{background:rgba(17,24,39,.7);border:1px solid #1f2937;backdrop-filter:blur(6px);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card .head{padding:14px 16px;border-bottom:1px solid #1f2937;display:flex;align-items:center;justify-content:space-between}
+    .card .body{padding:16px}
+    .row{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+    .field{grid-column:span 3;display:flex;flex-direction:column}
+    .field.full{grid-column:1/-1}
+    label{font-size:.85rem;color:#cbd5e1;margin:2px 2px 6px}
+    input,select,textarea{background:#0b1220;border:1px solid #233047;border-radius:10px;padding:10px 12px;color:var(--text);outline:none}
+    input:focus,select:focus,textarea:focus{border-color:#334f77;box-shadow:0 0 0 2px #1e293b68}
+    textarea{min-height:40px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    button{border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer;transition:.18s transform, .18s opacity}
+    button:active{transform:translateY(1px)}
+    .primary{background:var(--accent);color:#052e12}
+    .ghost{background:#0b1220;color:#cbd5e1;border:1px solid #1f2937}
+    .danger{background:var(--danger);color:#fff}
+    .warn{background:var(--warn);color:#111}
+    .table-wrap{overflow:auto;border-radius:0 0 16px 16px}
+    table{width:100%;border-collapse:collapse;font-size:.92rem}
+    th,td{white-space:nowrap;padding:10px 12px;border-bottom:1px solid #1f2937;text-align:left}
+    th{position:sticky;top:0;background:#0b1220;z-index:1}
+    tr:hover{background:#0b1220}
+    .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem}
+    .ok{background:#09381f;color:#72f0a6}
+    .no{background:#3b0a0a;color:#ffb4b4}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+    .search{flex:1;min-width:220px}
+    .muted{color:#93a3b8;font-size:.85rem}
+    .badge{background:#0b1220;border:1px solid #1f2937;border-radius:999px;padding:4px 10px;font-size:.8rem}
+    dialog{border:1px solid #243349;border-radius:16px;max-width:720px;width:clamp(300px,90vw,720px);background:#0b1220;color:var(--text)}
+    dialog .body{max-height:60vh;overflow:auto}
+    .docchip{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #223047;border-radius:12px}
+    .doclist{display:flex;gap:8px;flex-wrap:wrap}
+    .footnote{margin-top:10px}
+    .note{font-size:.8rem;color:#9fb1cc}
+    @media (max-width:1000px){.field{grid-column:span 6}}
+    @media (max-width:640px){.field{grid-column:1/-1}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Connection Data Entry</h1>
+    <div class="sub">Offline-first app that saves connections and related documents to your browser (IndexedDB). Export CSV for Excel.</div>
+
+    <!-- Entry Form -->
+    <section class="card" id="formCard">
+      <div class="head">
+        <strong id="formTitle">New Connection</strong>
+        <div class="actions">
+          <button class="ghost" id="resetBtn" title="Clear form">Clear</button>
+          <button class="primary" id="saveBtn">Save Connection</button>
+        </div>
+      </div>
+      <div class="body">
+        <form id="entryForm" class="grid">
+          <div class="row">
+            <div class="field"><label for="date">DATE</label><input type="date" id="date" required></div>
+            <div class="field"><label for="gptxnid">GPTXNID</label><input id="gptxnid" maxlength="30" required></div>
+            <div class="field"><label for="pgtype">PG TYPE</label>
+              <select id="pgtype" required>
+                <option value="">Select</option>
+                <option>Wallet</option>
+                <option>Utility</option>
+                <option>Fastag</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field"><label for="name">NAME</label><input id="name" required></div>
+          </div>
+
+          <div class="row">
+            <div class="field"><label for="mobile">MOBILE</label><input id="mobile" pattern="[0-9]{10}" placeholder="10-digit" required></div>
+            <div class="field"><label for="source">SOURCE</label><input id="source" value="retailer"></div>
+            <div class="field"><label for="acquirer">ACQUIRER NAME</label><input id="acquirer" value="Freecharge (CC)"></div>
+            <div class="field"><label for="rrno">RR NO.</label><input id="rrno" required></div>
+          </div>
+
+          <div class="row">
+            <div class="field"><label for="ordamt">ORD AMT.</label><input id="ordamt" type="number" step="0.01" required></div>
+            <div class="field"><label for="cardtype">CARD TYPE</label><input id="cardtype" value="Others"></div>
+            <div class="field"><label for="submode">SUB MODE</label><input id="submode" placeholder="MC/VI/..." ></div>
+            <div class="field"><label for="cardno">Card No</label><input id="cardno"></div>
+          </div>
+
+          <div class="row">
+            <div class="field"><label for="status">STATUS</label>
+              <select id="status">
+                <option>Success</option>
+                <option>Failed</option>
+                <option>Pending</option>
+              </select>
+            </div>
+            <div class="field"><label for="message">MESSAGE</label><input id="message" value="SUCCESS"></div>
+            <div class="field"><label for="chargeback">Chargeback</label>
+              <select id="chargeback"><option>NO</option><option>YES</option></select>
+            </div>
+            <div class="field"><label for="remarks">Remarks</label><input id="remarks"></div>
+          </div>
+
+          <div class="row">
+            <div class="field full"><label>Upload Documents (optional)</label></div>
+            <div class="field"><label for="docAadhar">Aadhaar</label><input type="file" id="docAadhar" accept="image/*,.pdf,.jpg,.jpeg,.png" /></div>
+            <div class="field"><label for="docPAN">PAN</label><input type="file" id="docPAN" accept="image/*,.pdf,.jpg,.jpeg,.png" /></div>
+            <div class="field"><label for="docDecl">Declaration</label><input type="file" id="docDecl" accept="image/*,.pdf,.jpg,.jpeg,.png" /></div>
+            <div class="field"><label for="docMail">Mail Copy</label><input type="file" id="docMail" accept="image/*,.pdf,.jpg,.jpeg,.png" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="docOther">Others</label><input type="file" id="docOther" accept="*/*" /></div>
+          </div>
+
+          <input type="hidden" id="editingId" />
+        </form>
+        <div class="note footnote">Tip: leave the file inputs empty when editing to keep existing documents unchanged.</div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="card" style="margin-top:18px">
+      <div class="head">
+        <div class="toolbar">
+          <span class="badge" id="countBadge">0 saved</span>
+          <input class="search" id="searchBox" placeholder="Search name, mobile, GPTXNID..." />
+        </div>
+        <div class="actions">
+          <button class="ghost" id="importCsvBtn" title="Import CSV">Import CSV</button>
+          <button class="warn" id="exportCsvBtn" title="Download CSV for Excel">Export CSV</button>
+          <button class="danger" id="wipeBtn" title="Delete ALL data">Delete All</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th>DATE</th><th>GPTXNID</th><th>PG TYPE</th><th>NAME</th><th>MOBILE</th><th>SOURCE</th><th>ACQUIRER NAME</th><th>RR NO.</th><th>ORD AMT.</th><th>CARD TYPE</th><th>SUB MODE</th><th>Card No</th><th>STATUS</th><th>MESSAGE</th><th>Chargeback</th><th>Remarks</th><th>Docs</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Docs Modal -->
+  <dialog id="docsDialog">
+    <div class="head" style="padding:12px 16px;border-bottom:1px solid #223047;display:flex;justify-content:space-between;align-items:center">
+      <strong>Documents</strong>
+      <button class="ghost" id="closeDocs">Close</button>
+    </div>
+    <div class="body">
+      <div id="docsList" class="doclist" style="padding:12px 16px"></div>
+      <div class="note" style="padding:0 16px 16px">Download links are generated locally; no data leaves your browser.</div>
+    </div>
+  </dialog>
+
+  <input id="csvFileInput" type="file" accept=".csv" style="display:none" />
+
+  <script>
+  // ====== IndexedDB setup ======
+  const DB_NAME = 'connectionDB';
+  const DB_VERSION = 1;
+  const STORE_CONN = 'connections';
+  const STORE_DOCS = 'docs';
+
+  let db;
+  const openDB = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_CONN)) {
+        const conn = db.createObjectStore(STORE_CONN, { keyPath: 'id' });
+        conn.createIndex('by_text', ['gptxnid','name','mobile'], { unique: false });
+        conn.createIndex('by_date', 'date', { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORE_DOCS)) {
+        const docs = db.createObjectStore(STORE_DOCS, { keyPath: 'docId' });
+        docs.createIndex('by_connection', 'connectionId', { unique: false });
+      }
+    };
+    req.onsuccess = () => { db = req.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+
+  const tx = (stores, mode='readonly') => db.transaction(stores, mode);
+
+  // ====== Utilities ======
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+  const fmtDate = (str) => str ? new Date(str).toISOString().slice(0,10) : '';
+
+  const FIELDS = ['date','gptxnid','pgtype','name','mobile','source','acquirer','rrno','ordamt','cardtype','submode','cardno','status','message','chargeback','remarks'];
+
+  const DOC_FIELDS = [
+    {key:'Aadhaar', input:'docAadhar'},
+    {key:'PAN', input:'docPAN'},
+    {key:'Declaration', input:'docDecl'},
+    {key:'MailCopy', input:'docMail'},
+    {key:'Others', input:'docOther'}
+  ];
+
+  function getFormData(){
+    const obj = {};
+    FIELDS.forEach(f=> obj[f] = $('#' + f)?.value?.trim?.() ?? '');
+    obj.date = fmtDate(obj.date);
+    obj.ordamt = obj.ordamt ? Number(obj.ordamt) : 0;
+    return obj;
+  }
+
+  function setFormData(data){
+    FIELDS.forEach(f=> { const el = $('#' + f); if (el) el.value = data[f] ?? ''; });
+    if (data.date) $('#date').value = data.date;
+  }
+
+  function clearForm(){
+    setFormData({});
+    $('#editingId').value = '';
+    $$('#entryForm input[type="file"]').forEach(i=> i.value='');
+    $('#formTitle').textContent = 'New Connection';
+  }
+
+  // ====== Save / Update ======
+  async function saveConnection(){
+    const base = getFormData();
+    if(!base.gptxnid || !base.name){ alert('Please fill required fields.'); return; }
+    const editingId = $('#editingId').value;
+    const id = editingId || uuid();
+
+    const connRecord = { id, ...base, createdAt: editingId? undefined : Date.now(), updatedAt: Date.now() };
+
+    const t = tx([STORE_CONN, STORE_DOCS], 'readwrite');
+    const connStore = t.objectStore(STORE_CONN);
+    await new Promise((res,rej)=>{ const r = connStore.put(connRecord); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); });
+
+    // Handle files (only if a file chosen)
+    for (const {key,input} of DOC_FIELDS){
+      const fileInput = document.getElementById(input);
+      const file = fileInput.files && fileInput.files[0];
+      if(file){
+        const docId = uuid();
+        const blob = file; // store Blob directly
+        const rec = { docId, connectionId:id, kind:key, name:file.name, type:file.type, size:file.size, addedAt:Date.now(), blob };
+        const docsStore = t.objectStore(STORE_DOCS);
+        await new Promise((res,rej)=>{ const r = docsStore.put(rec); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); });
+      }
+    }
+
+    await new Promise((res)=>{ t.oncomplete = res; });
+    clearForm();
+    await refreshTable();
+  }
+
+  // ====== Read ======
+  async function getAllConnections(){
+    const t = tx([STORE_CONN]);
+    const store = t.objectStore(STORE_CONN);
+    return await new Promise((res,rej)=>{
+      const r = store.getAll(); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error);
+    });
+  }
+
+  async function getDocsFor(connectionId){
+    const t = tx([STORE_DOCS]);
+    const idx = t.objectStore(STORE_DOCS).index('by_connection');
+    return await new Promise((res,rej)=>{ const r = idx.getAll(connectionId); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); });
+  }
+
+  // ====== Delete ======
+  async function deleteConnection(id){
+    if(!confirm('Delete this connection and its documents?')) return;
+    const t = tx([STORE_CONN, STORE_DOCS], 'readwrite');
+    t.objectStore(STORE_CONN).delete(id);
+    const idx = t.objectStore(STORE_DOCS).index('by_connection');
+    const docs = await new Promise((res,rej)=>{ const r = idx.getAll(id); r.onsuccess=()=>res(r.result||[]); r.onerror=()=>rej(r.error); });
+    const docsStore = t.objectStore(STORE_DOCS);
+    docs.forEach(d=> docsStore.delete(d.docId));
+    await new Promise(res=> t.oncomplete = res);
+    await refreshTable();
+  }
+
+  // ====== Duplicate ======
+  async function duplicateConnection(id){
+    const all = await getAllConnections();
+    const src = all.find(x=>x.id===id); if(!src) return;
+    const newId = uuid();
+    const copy = {...src, id:newId, createdAt:Date.now(), updatedAt:Date.now() };
+    const t = tx([STORE_CONN, STORE_DOCS], 'readwrite');
+    t.objectStore(STORE_CONN).put(copy);
+    // copy docs as new blobs (same content)
+    const docs = await getDocsFor(id);
+    const docsStore = t.objectStore(STORE_DOCS);
+    docs.forEach(d=>{
+      const rec={...d, docId:uuid(), connectionId:newId, addedAt:Date.now()};
+      docsStore.put(rec);
+    });
+    await new Promise(res=> t.oncomplete = res);
+    await refreshTable();
+  }
+
+  // ====== Edit ======
+  async function editConnection(id){
+    const all = await getAllConnections();
+    const rec = all.find(x=>x.id===id); if(!rec) return;
+    setFormData(rec);
+    $('#editingId').value = id;
+    $('#formTitle').textContent = 'Editing #' + rec.gptxnid;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // ====== Render Table ======
+  async function refreshTable(){
+    const q = $('#searchBox').value.trim().toLowerCase();
+    const rows = await getAllConnections();
+    rows.sort((a,b)=> (b.updatedAt||0) - (a.updatedAt||0));
+    const filtered = q? rows.filter(r=> [r.gptxnid,r.name,r.mobile].some(v=> (v||'').toLowerCase().includes(q)) ) : rows;
+
+    $('#countBadge').textContent = `${rows.length} saved`;
+
+    const tbody = $('#dataTable tbody');
+    tbody.innerHTML = '';
+
+    for(const r of filtered){
+      const tr = document.createElement('tr');
+      const cells = [r.date, r.gptxnid, r.pgtype, r.name, r.mobile, r.source, r.acquirer, r.rrno, r.ordamt, r.cardtype, r.submode, r.cardno, r.status, r.message, r.chargeback, r.remarks];
+      for(const c of cells){
+        const td = document.createElement('td');
+        td.textContent = c ?? '';
+        tr.appendChild(td);
+      }
+
+      // Docs button
+      const docsTd = document.createElement('td');
+      const btnDocs = document.createElement('button'); btnDocs.className='ghost'; btnDocs.textContent='View';
+      btnDocs.onclick = () => openDocs(r.id);
+      docsTd.appendChild(btnDocs); tr.appendChild(docsTd);
+
+      // Actions
+      const tdA = document.createElement('td');
+      const btnE = document.createElement('button'); btnE.className='ghost'; btnE.textContent='Edit'; btnE.onclick=()=>editConnection(r.id);
+      const btnD = document.createElement('button'); btnD.className='danger'; btnD.textContent='Delete'; btnD.onclick=()=>deleteConnection(r.id);
+      const btnDu = document.createElement('button'); btnDu.className='warn'; btnDu.textContent='Duplicate'; btnDu.onclick=()=>duplicateConnection(r.id);
+      tdA.append(btnE, btnDu, btnD); tr.appendChild(tdA);
+
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function openDocs(connectionId){
+    const docs = await getDocsFor(connectionId);
+    const list = $('#docsList');
+    list.innerHTML = '';
+    if(!docs.length){ list.innerHTML = '<span class="muted">No documents uploaded.</span>'; }
+    docs.forEach(d=>{
+      const url = URL.createObjectURL(d.blob);
+      const chip = document.createElement('div'); chip.className='docchip';
+      chip.innerHTML = `<strong>${d.kind}</strong><span class="muted">${d.name} (${Math.round(d.size/1024)} KB)</span>`;
+      const a = document.createElement('a'); a.href=url; a.download = d.name || (d.kind + '.file'); a.className='primary'; a.textContent='Download'; a.style.padding='6px 10px'; a.style.borderRadius='10px';
+      chip.appendChild(a);
+      list.appendChild(chip);
+    });
+    const dlg = document.getElementById('docsDialog');
+    dlg.showModal();
+  }
+
+  // ====== CSV Export / Import ======
+  function toCSV(rows){
+    const header = FIELDS.join(',');
+    const esc = (v)=> '"' + String(v ?? '').replace(/"/g,'""') + '"';
+    const body = rows.map(r=> FIELDS.map(f=> esc(r[f])).join(',')).join('\n');
+    return header + '\n' + body;
+  }
+
+  async function exportCSV(){
+    const rows = await getAllConnections();
+    const csv = toCSV(rows);
+    const blob = new Blob([csv], {type:'text/csv'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'connections.csv';
+    a.click();
+  }
+
+  async function importCSV(file){
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if(!lines.length) return;
+    const headers = lines.shift().split(',').map(h=>h.replace(/(^\"|\"$)/g,''));
+    const t = tx([STORE_CONN], 'readwrite');
+    const store = t.objectStore(STORE_CONN);
+    for(const line of lines){
+      const cols = line.match(/\"(?:[^\"]|\"\")*\"|[^,]+/g) || [];
+      const rec = { id: uuid(), createdAt: Date.now(), updatedAt: Date.now() };
+      FIELDS.forEach((f,i)=>{ let v = cols[i]||''; v = v.replace(/^\"|\"$/g,'').replace(/\"\"/g,'"'); rec[f]=v; });
+      rec.ordamt = rec.ordamt? Number(rec.ordamt):0; rec.date = fmtDate(rec.date);
+      await new Promise((res,rej)=>{ const r = store.put(rec); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); });
+    }
+    await new Promise(res=> t.oncomplete = res);
+    await refreshTable();
+  }
+
+  // ====== Bulk wipe ======
+  async function wipeAll(){
+    if(!confirm('Delete ALL saved connections and documents?')) return;
+    const t = tx([STORE_CONN, STORE_DOCS],'readwrite');
+    t.objectStore(STORE_CONN).clear();
+    t.objectStore(STORE_DOCS).clear();
+    await new Promise(res=> t.oncomplete = res);
+    await refreshTable();
+  }
+
+  // ====== Wire up ======
+  (async function init(){
+    await openDB();
+    // Prefill with sample row? (Optional) -> not auto
+    $('#saveBtn').addEventListener('click', (e)=>{ e.preventDefault(); saveConnection(); });
+    $('#resetBtn').addEventListener('click', (e)=>{ e.preventDefault(); clearForm(); });
+    $('#searchBox').addEventListener('input', refreshTable);
+    $('#exportCsvBtn').addEventListener('click', exportCSV);
+    $('#wipeBtn').addEventListener('click', wipeAll);
+    $('#importCsvBtn').addEventListener('click', ()=> $('#csvFileInput').click());
+    $('#csvFileInput').addEventListener('change', (e)=>{ const f=e.target.files[0]; if(f) importCSV(f); e.target.value=''; });
+    $('#closeDocs').addEventListener('click', ()=> document.getElementById('docsDialog').close());
+
+    await refreshTable();
+
+    // Convenience: load today into DATE
+    $('#date').value = new Date().toISOString().slice(0,10);
+  })();
+  </script>
+</body>
+</html>
